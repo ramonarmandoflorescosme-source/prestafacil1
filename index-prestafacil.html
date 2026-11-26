@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrestaFácil — Gestión y Cobros</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .collector-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .collector-bar select {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .collector-bar select option {
+      color: var(--text);
+      background: #fff;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 14px auto;
+      padding: 0 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .calc-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 10px 0 14px;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 0.95rem;
+    }
+
+    .calc-row strong {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.84rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .loan-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .loan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .loan-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .loan-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .loan-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .loan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loan-actions .btn-cobrar {
+      flex: 1 1 160px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .summary-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .summary-card .amount {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--primary-dark);
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .quick-amounts {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pay-status-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pay-status-hint.partial {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .method-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .method-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .method-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Ticket / Pagaré */
+    .ticket {
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+      font-size: 0.9rem;
+    }
+
+    .ticket-center {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .ticket-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      gap: 10px;
+    }
+
+    .ticket-total {
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      margin: 8px 0;
+      padding: 8px 0;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .sig-line {
+      border-top: 1px solid #334155;
+      padding-top: 4px;
+    }
+
+    .footer-note {
+      max-width: 960px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      header, .tabs, .panel, .modal-header, .modal-footer-actions, .footer-note, .close-x {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .modal-backdrop.open {
+        display: block;
+        position: static;
+        background: none;
+        padding: 0;
+      }
+      .modal {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 0;
+      }
+      .ticket {
+        border: none;
+        background: #fff;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .tab-btn {
+        font-size: 0.78rem;
+        padding: 10px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">PrestaFácil</div>
+      <div class="collector-bar">
+        <span>Cobrador:</span>
+        <select id="activeCollector" onchange="renderAll()">
+          <option value="Cobrador 1">Cobrador 1</option>
+          <option value="Cobrador 2">Cobrador 2</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="cobros" onclick="switchTab('cobros')">Cobros</button>
+      <button class="tab-btn" data-tab="nuevo" onclick="switchTab('nuevo')">Nuevo Préstamo</button>
+      <button class="tab-btn" data-tab="clientes" onclick="switchTab('clientes')">Clientes</button>
+      <button class="tab-btn" data-tab="cuadre" onclick="switchTab('cuadre')">Cuadre Diario</button>
+    </div>
+
+    <!-- PESTAÑA 1: COBROS -->
+    <section id="panel-cobros" class="panel active">
+      <div class="filters">
+        <input type="search" id="searchCobros" placeholder="Buscar cliente por nombre o teléfono..." oninput="renderCobros()" />
+        <select id="filterRuta" onchange="renderCobros()">
+          <option value="">Todas las rutas</option>
+          <option value="Ruta Norte">Ruta Norte</option>
+          <option value="Ruta Sur">Ruta Sur</option>
+          <option value="Ruta Centro">Ruta Centro</option>
+        </select>
+      </div>
+      <div id="cobrosList"></div>
+    </section>
+
+    <!-- PESTAÑA 2: NUEVO PRÉSTAMO -->
+    <section id="panel-nuevo" class="panel">
+      <div class="card">
+        <div class="card-title">Crear Préstamo (30% Interés Semanal Fijo)</div>
+        <form id="loanForm" onsubmit="createLoan(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label>Nombre completo del cliente *</label>
+              <input type="text" id="lName" required placeholder="Ej. Juan López" />
+            </div>
+            <div class="field">
+              <label>Teléfono (WhatsApp)</label>
+              <input type="tel" id="lPhone" placeholder="Ej. 8095551234" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Cédula / Documento</label>
+              <input type="text" id="lDoc" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label>Ruta asignada</label>
+              <select id="lRoute">
+                <option value="Ruta Norte">Ruta Norte</option>
+                <option value="Ruta Sur">Ruta Sur</option>
+                <option value="Ruta Centro">Ruta Centro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Dirección / Sector</label>
+            <input type="text" id="lAddress" placeholder="Sector, calle o referencia" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Monto prestado (RD$) *</label>
+              <input type="number" id="lCapital" min="100" step="50" value="10000" required oninput="updateLoanCalc()" />
+            </div>
+            <div class="field">
+              <label>Cantidad de semanas (cuotas) *</label>
+              <input type="number" id="lWeeks" min="1" max="104" value="13" required oninput="updateLoanCalc()" />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-row">
+              <span>Total a pagar (+30%):</span>
+              <strong id="calcTotal">RD$ 13,000</strong>
+            </div>
+            <div class="calc-row">
+              <span>Cuota semanal:</span>
+              <strong id="calcInstallment">RD$ 1,000</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Guardar Préstamo y Generar Pagaré</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: CLIENTES -->
+    <section id="panel-clientes" class="panel">
+      <div class="card">
+        <div class="card-title">Registro Rápido de Cliente</div>
+        <form id="clientForm" onsubmit="saveClientOnly(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label>Nombre completo *</label>
+              <input type="text" id="cName" required placeholder="Nombre del cliente" />
+            </div>
+            <div class="field">
+              <label>Teléfono (WhatsApp)</label>
+              <input type="tel" id="cPhone" placeholder="Ej. 8095550000" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Cédula / Documento</label>
+              <input type="text" id="cDoc" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label>Ruta</label>
+              <select id="cRoute">
+                <option value="Ruta Norte">Ruta Norte</option>
+                <option value="Ruta Sur">Ruta Sur</option>
+                <option value="Ruta Centro">Ruta Centro</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Dirección</label>
+            <input type="text" id="cAddress" placeholder="Dirección del cliente" />
+          </div>
+          <button type="submit" class="btn btn-outline btn-block">Guardar Cliente</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Clientes Registrados</div>
+        <input type="search" id="searchClients" placeholder="Buscar cliente..." oninput="renderClients()" style="margin-bottom: 10px;" />
+        <div id="clientsList"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: CUADRE DIARIO -->
+    <section id="panel-cuadre" class="panel">
+      <div class="card">
+        <div class="card-title">Cuadre del Día (<span id="todayLabel"></span>)</div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="label">Total Cobrado Hoy</div>
+            <div class="amount" id="sumTotal">RD$ 0</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Cobros Realizados</div>
+            <div class="amount" id="sumCount">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Efectivo</div>
+            <div class="amount" id="sumCash">RD$ 0</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Transferencia</div>
+            <div class="amount" id="sumTransfer">RD$ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Detalle de Cobros del Día</div>
+        <div id="todayPaymentsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-note">
+    <span>PrestaFácil • Almacenamiento local en este dispositivo</span>
+    <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Cargar ejemplo inicial</button>
+  </div>
+
+  <!-- MODAL DE COBRO -->
+  <div id="payModal" class="modal-backdrop" onclick="backdropClose(event, 'payModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="payModalTitle">Cobrar</div>
+        <button class="close-x" onclick="closeModal('payModal')">&times;</button>
+      </div>
+      <div id="payModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE RECIBO / PAGARÉ -->
+  <div id="docModal" class="modal-backdrop" onclick="backdropClose(event, 'docModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="docModalTitle">Comprobante</div>
+        <button class="close-x" onclick="closeModal('docModal')">&times;</button>
+      </div>
+      <div id="docModalBody"></div>
+      <div class="modal-footer-actions" style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-whatsapp" id="btnWhatsapp" style="flex:1;" onclick="">Enviar por WhatsApp</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">Imprimir</button>
+        <button class="btn btn-outline" onclick="closeModal('docModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "prestafacil_data_v1";
+
+    const initialData = () => {
+      const today = getTodayStr();
+      return {
+        clients: [
+          {
+            id: "c-1",
+            name: "Juan López",
+            phone: "8095551010",
+            doc: "",
+            route: "Ruta Norte",
+            address: "Calle Principal #12"
+          }
+        ],
+        loans: [
+          {
+            id: "p-1",
+            number: 1,
+            clientId: "c-1",
+            clientName: "Juan López",
+            phone: "8095551010",
+            route: "Ruta Norte",
+            address: "Calle Principal #12",
+            capital: 10000,
+            totalAmount: 13000,
+            balance: 13000,
+            installment: 1000,
+            weeks: 13,
+            installmentsPaid: 0,
+            createdAt: today,
+            status: "Pendiente"
+          }
+        ],
+        payments: []
+      };
+    };
+
+    let state = loadState();
+    let currentPayLoanId = null;
+    let selectedMethod = "Efectivo";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = initialData();
+          saveState(seed);
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return initialData();
+      }
+    }
+
+    function saveState(data = state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function resetDemoData() {
+      if (!confirm("¿Restablecer los datos de ejemplo?")) return;
+      state = initialData();
+      saveState();
+      renderAll();
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      return d.toLocaleString("es-DO", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function fmtMoney(n) {
+      return "RD$ " + Number(n || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.querySelectorAll(".panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `panel-${tab}`);
+      });
+      renderAll();
+    }
+
+    function updateLoanCalc() {
+      const capital = Math.max(0, Number(document.getElementById("lCapital").value || 0));
+      const weeks = Math.max(1, Number(document.getElementById("lWeeks").value || 1));
+      const total = Math.round(capital * 1.3);
+      const installment = Math.round(total / weeks);
+      document.getElementById("calcTotal").textContent = fmtMoney(total);
+      document.getElementById("calcInstallment").textContent = fmtMoney(installment);
+    }
+
+    function createLoan(e) {
+      e.preventDefault();
+      const name = document.getElementById("lName").value.trim();
+      const phone = document.getElementById("lPhone").value.trim();
+      const doc = document.getElementById("lDoc").value.trim();
+      const route = document.getElementById("lRoute").value;
+      const address = document.getElementById("lAddress").value.trim();
+      const capital = Math.max(1, Number(document.getElementById("lCapital").value));
+      const weeks = Math.max(1, Number(document.getElementById("lWeeks").value));
+
+      const totalAmount = Math.round(capital * 1.3);
+      const installment = Math.round(totalAmount / weeks);
+      const nextNum = state.loans.length + 1;
+
+      let client = state.clients.find(
+        (c) => c.name.toLowerCase() === name.toLowerCase() && (!phone || c.phone === phone)
+      );
+      if (!client) {
+        client = {
+          id: "c-" + Date.now(),
+          name,
+          phone,
+          doc,
+          route,
+          address
+        };
+        state.clients.unshift(client);
+      } else {
+        client.phone = phone || client.phone;
+        client.route = route;
+        client.address = address || client.address;
+      }
+
+      const loan = {
+        id: "p-" + Date.now(),
+        number: nextNum,
+        clientId: client.id,
+        clientName: client.name,
+        phone: client.phone,
+        route: client.route,
+        address: client.address,
+        capital,
+        totalAmount,
+        balance: totalAmount,
+        installment,
+        weeks,
+        installmentsPaid: 0,
+        createdAt: getTodayStr(),
+        status: "Al día"
+      };
+
+      state.loans.unshift(loan);
+      saveState();
+
+      document.getElementById("loanForm").reset();
+      document.getElementById("lCapital").value = 10000;
+      document.getElementById("lWeeks").value = 13;
+      updateLoanCalc();
+
+      switchTab("cobros");
+      openPagare(loan.id);
+    }
+
+    function saveClientOnly(e) {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const doc = document.getElementById("cDoc").value.trim();
+      const route = document.getElementById("cRoute").value;
+      const address = document.getElementById("cAddress").value.trim();
+
+      state.clients.unshift({
+        id: "c-" + Date.now(),
+        name,
+        phone,
+        doc,
+        route,
+        address
+      });
+      saveState();
+      document.getElementById("clientForm").reset();
+      renderClients();
+      alert("Cliente guardado.");
+    }
+
+    function startLoanForClient(clientId) {
+      const c = state.clients.find((x) => x.id === clientId);
+      if (!c) return;
+      switchTab("nuevo");
+      document.getElementById("lName").value = c.name;
+      document.getElementById("lPhone").value = c.phone || "";
+      document.getElementById("lDoc").value = c.doc || "";
+      document.getElementById("lRoute").value = c.route || "Ruta Norte";
+      document.getElementById("lAddress").value = c.address || "";
+      updateLoanCalc();
+    }
+
+    function renderCobros() {
+      const q = (document.getElementById("searchCobros").value || "").toLowerCase().trim();
+      const routeFilter = document.getElementById("filterRuta").value;
+      const container = document.getElementById("cobrosList");
+
+      const filtered = state.loans.filter((loan) => {
+        if (routeFilter && loan.route !== routeFilter) return false;
+        if (!q) return true;
+        return (
+          loan.clientName.toLowerCase().includes(q) ||
+          (loan.phone || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><div class="loan-meta">No hay préstamos que coincidan con la búsqueda.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((loan) => {
+          const isPaid = loan.balance <= 0;
+          const badgeClass = isPaid ? "badge-ok" : "badge-warn";
+          const badgeText = isPaid ? "Saldado" : (loan.status || "Pendiente");
+          return `
+            <div class="loan-item">
+              <div class="loan-header">
+                <div>
+                  <div class="loan-name">${escapeHtml(loan.clientName)} <span class="loan-meta">#${loan.number}</span></div>
+                  <div class="loan-meta">${escapeHtml(loan.route)}${loan.phone ? " • " + escapeHtml(loan.phone) : ""}</div>
+                </div>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+
+              <div class="loan-stats">
+                <div>
+                  <div class="stat-label">Cuota</div>
+                  <div class="stat-val">${fmtMoney(loan.installment)}</div>
+                </div>
+                <div>
+                  <div class="stat-label">Cuotas</div>
+                  <div class="stat-val">${loan.installmentsPaid}/${loan.weeks}</div>
+                </div>
+                <div>
+                  <div class="stat-label">Saldo Pendiente</div>
+                  <div class="stat-val">${fmtMoney(loan.balance)}</div>
+                </div>
+              </div>
+
+              <div class="loan-actions">
+                ${
+                  !isPaid
+                    ? `<button class="btn btn-success btn-cobrar" onclick="openPayModal('${loan.id}')">Cobrar</button>`
+                    : `<button class="btn btn-outline btn-cobrar" disabled>Préstamo Saldado</button>`
+                }
+                <button class="btn btn-outline btn-sm" onclick="openPagare('${loan.id}')">Pagaré</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function openPayModal(loanId) {
+      const loan = state.loans.find((l) => l.id === loanId);
+      if (!loan || loan.balance <= 0) return;
+
+      currentPayLoanId = loanId;
+      selectedMethod = "Efectivo";
+      const defaultAmount = Math.min(loan.installment, loan.balance);
+
+      document.getElementById("payModalTitle").textContent = `Cobrar — ${loan.clientName}`;
+      document.getElementById("payModalBody").innerHTML = `
+        <div class="loan-meta" style="margin-bottom:10px;">
+          ${escapeHtml(loan.route)} • Préstamo #${loan.number} • Cuota: <strong>${fmtMoney(loan.installment)}</strong> • Saldo: <strong>${fmtMoney(loan.balance)}</strong>
+        </div>
+
+        <div class="field">
+          <label>Monto a cobrar (RD$)</label>
+          <input type="number" id="payAmount" min="1" max="${loan.balance}" value="${defaultAmount}" oninput="updatePayHint('${loan.id}')" />
+          <div class="quick-amounts">
+            <button type="button" class="btn btn-outline btn-sm" onclick="setPayAmount(${Math.min(loan.installment, loan.balance)}, '${loan.id}')">1 Cuota (${fmtMoney(Math.min(loan.installment, loan.balance))})</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setPayAmount(${Math.min(loan.installment * 2, loan.balance)}, '${loan.id}')">2 Cuotas (${fmtMoney(Math.min(loan.installment * 2, loan.balance))})</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setPayAmount(${loan.balance}, '${loan.id}')">Saldar (${fmtMoney(loan.balance)})</button>
+          </div>
+          <div id="payHint" class="pay-status-hint"></div>
+        </div>
+
+        <div class="field">
+          <label>Método de pago</label>
+          <div class="method-group">
+            <button type="button" class="method-btn active" id="m-Efectivo" onclick="selectMethod('Efectivo')">Efectivo</button>
+            <button type="button" class="method-btn" id="m-Transferencia" onclick="selectMethod('Transferencia')">Transferencia</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('payModal')">Cancelar</button>
+          <button type="button" class="btn btn-success" style="flex:1;" onclick="confirmPayment()">Confirmar Pago</button>
+        </div>
+      `;
+
+      updatePayHint(loanId);
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function setPayAmount(val, loanId) {
+      document.getElementById("payAmount").value = Math.max(1, Math.round(val));
+      updatePayHint(loanId);
+    }
+
+    function selectMethod(method) {
+      selectedMethod = method;
+      document.getElementById("m-Efectivo").classList.toggle("active", method === "Efectivo");
+      document.getElementById("m-Transferencia").classList.toggle("active", method === "Transferencia");
+    }
+
+    function updatePayHint(loanId) {
+      const loan = state.loans.find((l) => l.id === loanId);
+      const hint = document.getElementById("payHint");
+      if (!loan || !hint) return;
+
+      const amt = Math.max(0, Number(document.getElementById("payAmount").value || 0));
+      const newBalance = Math.max(0, loan.balance - amt);
+      const inst = Math.max(1, loan.installment);
+
+      let desc = "";
+      let isPartial = false;
+
+      if (amt <= 0) {
+        desc = "Ingresa un monto mayor a 0";
+        isPartial = true;
+      } else if (amt >= loan.balance) {
+        desc = "Salda el préstamo por completo";
+      } else if (amt % inst === 0) {
+        const cuotas = amt / inst;
+        desc = `Cubre ${cuotas} ${cuotas === 1 ? "cuota exacta" : "cuotas exactas"}`;
+      } else if (amt > inst) {
+        const cuotas = Math.floor(amt / inst);
+        const extra = amt % inst;
+        desc = `${cuotas} ${cuotas === 1 ? "cuota" : "cuotas"} + abono extra de ${fmtMoney(extra)}`;
+        isPartial = true;
+      } else {
+        desc = `Abono parcial (${fmtMoney(amt)} de ${fmtMoney(inst)})`;
+        isPartial = true;
+      }
+
+      hint.classList.toggle("partial", isPartial);
+      hint.textContent = `${desc} • Nuevo saldo: ${fmtMoney(newBalance)}`;
+    }
+
+    function confirmPayment() {
+      const loan = state.loans.find((l) => l.id === currentPayLoanId);
+      if (!loan) return;
+
+      const amt = Number(document.getElementById("payAmount").value || 0);
+      if (amt <= 0 || amt > loan.balance) {
+        alert("Revisa el monto del cobro.");
+        return;
+      }
+
+      const prevBalance = loan.balance;
+      const newBalance = Math.max(0, prevBalance - amt);
+      const collector = document.getElementById("activeCollector").value;
+
+      // Calcula avance de cuotas de forma simple
+      const prevPaidEquivalent = prevBalance === loan.totalAmount
+        ? loan.installmentsPaid
+        : Math.floor((loan.totalAmount - prevBalance) / loan.installment);
+      const newPaidEquivalent = newBalance === 0
+        ? loan.weeks
+        : Math.min(loan.weeks, Math.floor((loan.totalAmount - newBalance) / loan.installment));
+
+      const cuotaLabel = `${Math.max(1, newPaidEquivalent)}/${loan.weeks}`;
+
+      loan.balance = newBalance;
+      loan.installmentsPaid = Math.max(loan.installmentsPaid, newPaidEquivalent);
+      loan.status = newBalance === 0 ? "Saldado" : "Al día";
+
+      const payment = {
+        id: "pay-" + Date.now(),
+        loanId: loan.id,
+        loanNumber: loan.number,
+        clientName: loan.clientName,
+        phone: loan.phone,
+        route: loan.route,
+        amount: amt,
+        prevBalance,
+        newBalance,
+        cuotaLabel,
+        method: selectedMethod,
+        collector,
+        dateStr: getTodayStr(),
+        timestamp: nowFormatted()
+      };
+
+      state.payments.unshift(payment);
+      saveState();
+
+      closeModal("payModal");
+      renderAll();
+      openPaymentReceipt(payment.id);
+    }
+
+    function openPaymentReceipt(paymentId) {
+      const p = state.payments.find((x) => x.id === paymentId);
+      if (!p) return;
+
+      document.getElementById("docModalTitle").textContent = "Recibo de Cobro";
+      document.getElementById("docModalBody").innerHTML = `
+        <div class="ticket">
+          <div class="ticket-center">
+            <div style="font-weight:900; font-size:1.1rem;">PrestaFácil</div>
+            <div class="loan-meta">Comprobante de Pago</div>
+          </div>
+          <div class="ticket-line"><span>Fecha:</span><strong>${escapeHtml(p.timestamp)}</strong></div>
+          <div class="ticket-line"><span>Cliente:</span><strong>${escapeHtml(p.clientName)}</strong></div>
+          <div class="ticket-line"><span>Ruta:</span><span>${escapeHtml(p.route)}</span></div>
+          <div class="ticket-line"><span>Préstamo:</span><span>#${p.loanNumber} (${p.cuotaLabel})</span></div>
+          <div class="ticket-line"><span>Método:</span><span>${escapeHtml(p.method)}</span></div>
+          <div class="ticket-line"><span>Cobrador:</span><span>${escapeHtml(p.collector)}</span></div>
+          <div class="ticket-line ticket-total"><span>Monto Pagado:</span><span>${fmtMoney(p.amount)}</span></div>
+          <div class="ticket-line"><span>Saldo Anterior:</span><span>${fmtMoney(p.prevBalance)}</span></div>
+          <div class="ticket-line"><span>Saldo Actualizado:</span><strong>${fmtMoney(p.newBalance)}</strong></div>
+        </div>
+      `;
+
+      const msg = [
+        `*PrestaFácil — Recibo de Pago*`,
+        `Cliente: ${p.clientName}`,
+        `Préstamo #${p.loanNumber} (${p.cuotaLabel})`,
+        `Pagado: ${fmtMoney(p.amount)} (${p.method})`,
+        `Saldo anterior: ${fmtMoney(p.prevBalance)}`,
+        `Saldo actual: ${fmtMoney(p.newBalance)}`,
+        `Fecha: ${p.timestamp}`
+      ].join("\n");
+
+      bindWhatsappButton(p.phone, msg);
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    function openPagare(loanId) {
+      const loan = state.loans.find((l) => l.id === loanId);
+      if (!loan) return;
+
+      document.getElementById("docModalTitle").textContent = "Pagaré / Comprobante de Préstamo";
+      document.getElementById("docModalBody").innerHTML = `
+        <div class="ticket">
+          <div class="ticket-center">
+            <div style="font-weight:900; font-size:1.1rem;">PrestaFácil</div>
+            <div class="loan-meta">Pagaré Notarial / Constancia de Préstamo #${loan.number}</div>
+          </div>
+          <div class="ticket-line"><span>Fecha:</span><strong>${escapeHtml(loan.createdAt)}</strong></div>
+          <div class="ticket-line"><span>Deudor:</span><strong>${escapeHtml(loan.clientName)}</strong></div>
+          ${loan.phone ? `<div class="ticket-line"><span>Teléfono:</span><span>${escapeHtml(loan.phone)}</span></div>` : ""}
+          ${loan.address ? `<div class="ticket-line"><span>Dirección:</span><span>${escapeHtml(loan.address)}</span></div>` : ""}
+          <div class="ticket-line"><span>Ruta:</span><span>${escapeHtml(loan.route)}</span></div>
+          <div class="ticket-line"><span>Monto Entregado:</span><span>${fmtMoney(loan.capital)}</span></div>
+          <div class="ticket-line"><span>Cuotas Semanales:</span><span>${loan.weeks} cuotas de ${fmtMoney(loan.installment)}</span></div>
+          <div class="ticket-line ticket-total"><span>Total a Pagar:</span><span>${fmtMoney(loan.totalAmount)}</span></div>
+          <p style="font-size:0.8rem; color:#475569; margin-top:8px; line-height:1.35;">
+            Reconozco deber y me comprometo a pagar la suma total indicada mediante cuotas semanales según lo acordado.
+          </p>
+          <div class="sig-grid">
+            <div class="sig-line">Firma del Cliente</div>
+            <div class="sig-line">PrestaFácil / Prestamista</div>
+          </div>
+        </div>
+      `;
+
+      const msg = [
+        `*PrestaFácil — Constancia de Préstamo #${loan.number}*`,
+        `Cliente: ${loan.clientName}`,
+        `Monto entregado: ${fmtMoney(loan.capital)}`,
+        `Plan: ${loan.weeks} cuotas semanales de ${fmtMoney(loan.installment)}`,
+        `Total a pagar: ${fmtMoney(loan.totalAmount)}`,
+        `Fecha: ${loan.createdAt}`
+      ].join("\n");
+
+      bindWhatsappButton(loan.phone, msg);
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    function bindWhatsappButton(phone, text) {
+      const btn = document.getElementById("btnWhatsapp");
+      const cleanPhone = (phone || "").replace(/\D/g, "");
+      btn.onclick = () => {
+        const url = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank");
+      };
+    }
+
+    function renderClients() {
+      const q = (document.getElementById("searchClients").value || "").toLowerCase().trim();
+      const container = document.getElementById("clientsList");
+
+      const list = state.clients.filter((c) => {
+        if (!q) return true;
+        return c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="loan-meta">No hay clientes registrados.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((c) => {
+          const clientLoans = state.loans.filter((l) => l.clientId === c.id || l.clientName === c.name);
+          const pendingBalance = clientLoans.reduce((acc, l) => acc + Number(l.balance || 0), 0);
+          return `
+            <div class="loan-item">
+              <div class="loan-header">
+                <div>
+                  <div class="loan-name">${escapeHtml(c.name)}</div>
+                  <div class="loan-meta">${escapeHtml(c.route || "Sin ruta")}${c.phone ? " • " + escapeHtml(c.phone) : ""}</div>
+                  ${c.address ? `<div class="loan-meta">${escapeHtml(c.address)}</div>` : ""}
+                </div>
+                <div style="text-align:right;">
+                  <div class="stat-label">Saldo pendiente</div>
+                  <div class="stat-val">${fmtMoney(pendingBalance)}</div>
+                </div>
+              </div>
+              <div class="loan-actions">
+                <button class="btn btn-primary btn-sm" onclick="startLoanForClient('${c.id}')">+ Nuevo Préstamo</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCuadre() {
+      const today = getTodayStr();
+      document.getElementById("todayLabel").textContent = today;
+
+      const todayPayments = state.payments.filter((p) => p.dateStr === today);
+      const total = todayPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const cash = todayPayments
+        .filter((p) => p.method === "Efectivo")
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const transfer = todayPayments
+        .filter((p) => p.method === "Transferencia")
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      document.getElementById("sumTotal").textContent = fmtMoney(total);
+      document.getElementById("sumCount").textContent = String(todayPayments.length);
+      document.getElementById("sumCash").textContent = fmtMoney(cash);
+      document.getElementById("sumTransfer").textContent = fmtMoney(transfer);
+
+      const listEl = document.getElementById("todayPaymentsList");
+      if (!todayPayments.length) {
+        listEl.innerHTML = `<div class="loan-meta">Aún no hay cobros registrados hoy.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = todayPayments
+        .map(
+          (p) => `
+          <div class="history-row">
+            <div>
+              <strong>${escapeHtml(p.clientName)}</strong>
+              <div class="loan-meta">${escapeHtml(p.method)} • ${escapeHtml(p.collector)} • ${escapeHtml(p.timestamp)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong>${fmtMoney(p.amount)}</strong>
+              <button class="btn btn-outline btn-sm" onclick="openPaymentReceipt('${p.id}')">Recibo</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      updateLoanCalc();
+      renderCobros();
+      renderClients();
+      renderCuadre();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
